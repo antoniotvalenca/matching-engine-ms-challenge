@@ -1,0 +1,15 @@
+{
+  "name": "matching-engine",
+  "version": "0.1.0",
+  "description": "Matching engine simples (limit, market e peg) com CLI interativa, em Node.js puro",
+  "main": "src/engine.js",
+  "scripts": {
+    "start": "node src/cli.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "private": true
+}

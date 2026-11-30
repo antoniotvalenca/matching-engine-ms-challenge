@@ -1,0 +1,25 @@
+# Dependências (o projeto não usa nenhuma, mas por segurança)
+node_modules/
+
+# Logs
+npm-debug.log*
+*.log
+
+# Cobertura de testes
+coverage/
+
+# Variáveis de ambiente
+.env
+.env.*
+
+# Sistema operacional / editores
+.DS_Store
+.vscode/
+.idea/
+
+# Arquivos locais do Claude Code
+CLAUDE.md
+.claude/
+
+# Enunciado do desafio (não deve ir para o repositório)
+desafio.md
