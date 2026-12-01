@@ -1,26 +1,27 @@
-const COLUMN_WIDTH = 20;
+const BID_COLUMN_WIDTH = 20;
+const OFFER_COLUMN_WIDTH = 17;
 
 const formatPrice = (priceInCents) => {
   return String(priceInCents / 100);
 };
 
-const formatOrder = (order) => {
+const formatBookEntry = (order) => {
   return `${order.qty} @ ${formatPrice(order.price)}`;
 };
 
 const formatBook = (book) => {
   const lines = [
-    `${'Ordens de Compra'.padEnd(COLUMN_WIDTH)}| Ordens de Venda`,
-    `${'-'.repeat(COLUMN_WIDTH)}|-----------------`,
+    `${'Ordens de Compra'.padEnd(BID_COLUMN_WIDTH)}| Ordens de Venda`,
+    `${'-'.repeat(BID_COLUMN_WIDTH)}|${'-'.repeat(OFFER_COLUMN_WIDTH)}`,
   ];
 
   const rowCount = Math.max(book.bids.length, book.offers.length);
 
   for (let i = 0; i < rowCount; i++) {
-    const bid = book.bids[i] ? formatOrder(book.bids[i]) : '';
-    const offer = book.offers[i] ? ` ${formatOrder(book.offers[i])}` : '';
+    const bid = book.bids[i] ? formatBookEntry(book.bids[i]) : '';
+    const offer = book.offers[i] ? ` ${formatBookEntry(book.offers[i])}` : '';
 
-    lines.push(`${bid.padEnd(COLUMN_WIDTH)}|${offer}`);
+    lines.push(`${bid.padEnd(BID_COLUMN_WIDTH)}|${offer}`);
   }
 
   return lines.join('\n');

@@ -13,7 +13,7 @@ class MatchingEngine {
     this.nextId = 1;
   }
 
-  // ===== Market orders =====
+  // ===== Ordens market =====
 
   addMarketOrder(side, qty) {
     validateSide(side);
@@ -25,7 +25,7 @@ class MatchingEngine {
     return { trades };
   }
 
-  // ===== Limit orders =====
+  // ===== Ordens limit =====
 
   addLimitOrder(side, price, qty) {
     validateSide(side);
@@ -49,7 +49,7 @@ class MatchingEngine {
     return { id, trades };
   }
 
-  // ===== Peg orders =====
+  // ===== Ordens peg =====
 
   addPegOrder(reference, side, qty) {
     validatePegReference(reference, side);
@@ -159,7 +159,7 @@ class MatchingEngine {
     return { trades, remainingQty };
   }
 
-  // ===== Livro de ofertas =====
+  // ===== Book =====
 
   getBook() {
     return {
