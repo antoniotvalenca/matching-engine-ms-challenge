@@ -16,6 +16,10 @@ const validateQty = (qty) => {
   }
 };
 
+const isPriceAcceptable = (side, limitPrice, bookPrice) => {
+  return side === 'buy' ? bookPrice <= limitPrice : bookPrice >= limitPrice;
+};
+
 class MatchingEngine {
   constructor() {
     this.bids = [];
@@ -28,27 +32,37 @@ class MatchingEngine {
     validatePrice(price);
     validateQty(qty);
 
-    const order = { id: this.nextId++, side, price, qty };
-    this.insertIntoBook(order);
+    const id = this.nextId++;
+    const { trades, remainingQty } = this.matchOrder(side, qty, price);
 
-    return { id: order.id, trades: [] };
+    if (remainingQty > 0) {
+      this.insertIntoBook({ id, side, price, qty: remainingQty });
+    }
+
+    return { id, trades };
   }
 
   addMarketOrder(side, qty) {
     validateSide(side);
     validateQty(qty);
 
-    const { trades } = this.matchOrder(side, qty);
+    const { trades } = this.matchOrder(side, qty, null);
     return { trades };
   }
 
-  matchOrder(side, qty) {
+  matchOrder(side, qty, limitPrice) {
     const oppositeBook = side === 'buy' ? this.offers : this.bids;
+    const isMarketOrder = limitPrice === null;
     const trades = [];
     let remainingQty = qty;
 
     while (remainingQty > 0 && oppositeBook.length > 0) {
       const bestOrder = oppositeBook[0];
+
+      if (!isMarketOrder && !isPriceAcceptable(side, limitPrice, bestOrder.price)) {
+        break;
+      }
+
       const tradeQty = Math.min(remainingQty, bestOrder.qty);
 
       trades.push({ price: bestOrder.price, qty: tradeQty, orderId: bestOrder.id });
