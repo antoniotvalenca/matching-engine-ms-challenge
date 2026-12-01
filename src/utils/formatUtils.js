@@ -26,4 +26,4 @@ const formatBook = (book) => {
   return lines.join('\n');
 };
 
-module.exports = { formatPrice, formatBook };
+export { formatPrice, formatBook };

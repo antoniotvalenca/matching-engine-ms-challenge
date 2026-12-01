@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { MatchingEngine } = require('../src/engine');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchingEngine } from '../src/engine.js';
 
 describe('limit orders que cruzam o livro', () => {
   test('limit buy acima do melhor offer executa ao preço do offer', () => {

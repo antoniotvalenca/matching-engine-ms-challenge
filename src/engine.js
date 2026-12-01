@@ -1,8 +1,5 @@
-const { validateSide, validatePrice, validateQty } = require('./utils/validateUtils');
-
-const isPriceAcceptable = (side, limitPrice, bookPrice) => {
-  return side === 'buy' ? bookPrice <= limitPrice : bookPrice >= limitPrice;
-};
+import { validateSide, validatePrice, validateQty } from './utils/validateUtils.js';
+import { isPriceAcceptable } from './utils/matchUtils.js';
 
 class MatchingEngine {
   constructor() {
@@ -20,7 +17,7 @@ class MatchingEngine {
     return this.placeLimitOrder(id, side, price, qty);
   }
 
-  modifyOrder(id, price, qty) {
+  updateOrder(id, price, qty) {
     validatePrice(price);
     validateQty(qty);
 
@@ -125,4 +122,4 @@ class MatchingEngine {
   }
 }
 
-module.exports = { MatchingEngine };
+export { MatchingEngine };

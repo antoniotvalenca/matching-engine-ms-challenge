@@ -16,4 +16,4 @@ const validateQty = (qty) => {
   }
 };
 
-module.exports = { validateSide, validatePrice, validateQty };
+export { validateSide, validatePrice, validateQty };

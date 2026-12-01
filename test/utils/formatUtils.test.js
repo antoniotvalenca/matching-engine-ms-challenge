@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { formatPrice, formatBook } = require('../../src/utils/formatUtils');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { formatPrice, formatBook } from '../../src/utils/formatUtils.js';
 
 const HEADER = 'Ordens de Compra    | Ordens de Venda';
 const SEPARATOR = '--------------------|-----------------';

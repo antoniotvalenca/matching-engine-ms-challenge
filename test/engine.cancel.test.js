@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { MatchingEngine } = require('../src/engine');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchingEngine } from '../src/engine.js';
 
 describe('cancelamento de ordens', () => {
   test('cancelar um bid remove só ele e mantém a ordem dos demais', () => {

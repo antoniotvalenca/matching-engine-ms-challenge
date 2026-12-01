@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { MatchingEngine } = require('../src/engine');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchingEngine } from '../src/engine.js';
 
 describe('market orders', () => {
   test('market buy executa contra o melhor offer, ao preço do offer', () => {

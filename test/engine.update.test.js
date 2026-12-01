@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { MatchingEngine } = require('../src/engine');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchingEngine } from '../src/engine.js';
 
 describe('alteração de ordens', () => {
   test('reproduz o exemplo do enunciado: mudar o preço recoloca a ordem na faixa certa', () => {
@@ -9,7 +9,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 999, 100);
     engine.addLimitOrder('sell', 1050, 100);
 
-    engine.modifyOrder(1, 998, 200);
+    engine.updateOrder(1, 998, 200);
 
     assert.deepEqual(engine.getBook(), {
       bids: [
@@ -26,7 +26,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('sell', 2000, 100);
     engine.addLimitOrder('sell', 2000, 100);
 
-    engine.modifyOrder(1, 2000, 100);
+    engine.updateOrder(1, 2000, 100);
 
     const ids = engine.getBook().offers.map((order) => order.id);
     assert.deepEqual(ids, [2, 3, 1]);
@@ -37,7 +37,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 1000, 100);
     engine.addLimitOrder('buy', 1000, 200);
 
-    engine.modifyOrder(1, 1000, 80);
+    engine.updateOrder(1, 1000, 80);
 
     assert.deepEqual(engine.getBook().bids, [
       { id: 2, side: 'buy', price: 1000, qty: 200 },
@@ -50,7 +50,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 1000, 100);
     engine.addLimitOrder('buy', 1000, 200);
 
-    engine.modifyOrder(1, 1000, 300);
+    engine.updateOrder(1, 1000, 300);
 
     assert.deepEqual(engine.getBook().bids, [
       { id: 2, side: 'buy', price: 1000, qty: 200 },
@@ -63,7 +63,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 1000, 100);
     engine.addLimitOrder('buy', 1000, 200);
 
-    engine.modifyOrder(1, 1000, 100);
+    engine.updateOrder(1, 1000, 100);
 
     const ids = engine.getBook().bids.map((order) => order.id);
     assert.deepEqual(ids, [2, 1]);
@@ -74,7 +74,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 1000, 100);
     engine.addLimitOrder('buy', 990, 100);
 
-    engine.modifyOrder(2, 1010, 50);
+    engine.updateOrder(2, 1010, 50);
 
     assert.deepEqual(engine.getBook().bids, [
       { id: 2, side: 'buy', price: 1010, qty: 50 },
@@ -86,7 +86,7 @@ describe('alteração de ordens', () => {
     const engine = new MatchingEngine();
     engine.addLimitOrder('buy', 1000, 100);
 
-    const result = engine.modifyOrder(1, 990, 100);
+    const result = engine.updateOrder(1, 990, 100);
 
     assert.deepEqual(result, { id: 1, trades: [] });
     assert.equal(engine.getBook().bids[0].id, 1);
@@ -97,7 +97,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('buy', 1000, 200);
     engine.addLimitOrder('sell', 1050, 100);
 
-    const result = engine.modifyOrder(1, 1050, 200);
+    const result = engine.updateOrder(1, 1050, 200);
 
     assert.deepEqual(result, {
       id: 1,
@@ -114,7 +114,7 @@ describe('alteração de ordens', () => {
     engine.addLimitOrder('sell', 2000, 100);
     engine.addLimitOrder('buy', 1500, 300);
 
-    engine.modifyOrder(1, 1500, 100);
+    engine.updateOrder(1, 1500, 100);
 
     assert.deepEqual(engine.getBook(), {
       bids: [{ id: 2, side: 'buy', price: 1500, qty: 200 }],
@@ -126,7 +126,7 @@ describe('alteração de ordens', () => {
     const engine = new MatchingEngine();
     engine.addLimitOrder('buy', 1000, 100);
 
-    engine.modifyOrder(1, 990, 50);
+    engine.updateOrder(1, 990, 50);
     engine.cancelOrder(1);
 
     assert.deepEqual(engine.getBook(), { bids: [], offers: [] });
@@ -135,14 +135,14 @@ describe('alteração de ordens', () => {
   test('id inexistente lança erro', () => {
     const engine = new MatchingEngine();
 
-    assert.throws(() => engine.modifyOrder(99, 1000, 100), /não encontrada/i);
+    assert.throws(() => engine.updateOrder(99, 1000, 100), /não encontrada/i);
   });
 
   test('preço inválido lança erro e não altera o livro', () => {
     const engine = new MatchingEngine();
     engine.addLimitOrder('buy', 1000, 100);
 
-    assert.throws(() => engine.modifyOrder(1, 0, 100), /preço/i);
+    assert.throws(() => engine.updateOrder(1, 0, 100), /preço/i);
     assert.deepEqual(engine.getBook().bids, [
       { id: 1, side: 'buy', price: 1000, qty: 100 },
     ]);
@@ -152,7 +152,7 @@ describe('alteração de ordens', () => {
     const engine = new MatchingEngine();
     engine.addLimitOrder('buy', 1000, 100);
 
-    assert.throws(() => engine.modifyOrder(1, 1000, -5), /quantidade/i);
+    assert.throws(() => engine.updateOrder(1, 1000, -5), /quantidade/i);
     assert.deepEqual(engine.getBook().bids, [
       { id: 1, side: 'buy', price: 1000, qty: 100 },
     ]);

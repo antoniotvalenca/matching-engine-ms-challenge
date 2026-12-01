@@ -1,6 +1,6 @@
-const { test, describe } = require('node:test');
-const assert = require('node:assert/strict');
-const { MatchingEngine } = require('../src/engine');
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import { MatchingEngine } from '../src/engine.js';
 
 describe('limit orders entrando no livro', () => {
   test('uma limit buy aparece nos bids com id, preço e quantidade', () => {
