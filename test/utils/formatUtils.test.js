@@ -1,7 +1,12 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPrice, formatBook } from '../../src/utils/formatUtils.js';
-import { bid, offer } from '../helpers.js';
+import {
+  formatPrice,
+  formatBook,
+  formatTrades,
+  formatOrderSummary,
+} from '../../src/utils/formatUtils.js';
+import { bid, offer, trade } from '../helpers.js';
 
 const HEADER = 'Ordens de Compra    | Ordens de Venda';
 const SEPARATOR = '--------------------|-----------------';
@@ -18,6 +23,40 @@ describe('formatPrice', () => {
     test(`deve formatar ${priceInCents} centavos como ${expected}`, () => {
       assert.equal(formatPrice(priceInCents), expected);
     });
+  });
+});
+
+describe('formatTrades', () => {
+  test('não deve gerar linhas quando não há trades', () => {
+    const lines = formatTrades([]);
+
+    assert.deepEqual(lines, []);
+  });
+
+  test('deve gerar uma linha no formato do enunciado', () => {
+    const lines = formatTrades([trade(2000, 100, 1)]);
+
+    assert.deepEqual(lines, ['Trade, price: 20, qty: 100']);
+  });
+
+  test('deve somar execuções consecutivas no mesmo preço numa linha só', () => {
+    const lines = formatTrades([trade(2000, 100, 1), trade(2000, 50, 2)]);
+
+    assert.deepEqual(lines, ['Trade, price: 20, qty: 150']);
+  });
+
+  test('deve gerar uma linha por preço quando os preços são diferentes', () => {
+    const lines = formatTrades([trade(2000, 100, 1), trade(2000, 200, 2), trade(2100, 20, 3)]);
+
+    assert.deepEqual(lines, ['Trade, price: 20, qty: 300', 'Trade, price: 21, qty: 20']);
+  });
+});
+
+describe('formatOrderSummary', () => {
+  test('deve mostrar side, quantidade, preço e id', () => {
+    const text = formatOrderSummary(bid(1, 1050, 100));
+
+    assert.equal(text, 'buy 100 @ 10.5 1');
   });
 });
 

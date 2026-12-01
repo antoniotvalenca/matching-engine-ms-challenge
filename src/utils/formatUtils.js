@@ -26,4 +26,27 @@ const formatBook = (book) => {
   return lines.join('\n');
 };
 
-export { formatPrice, formatBook };
+const formatTrades = (trades) => {
+  const tradesByPrice = [];
+
+  trades.forEach((trade) => {
+    const lastGroup = tradesByPrice[tradesByPrice.length - 1];
+    const isSamePriceAsLastGroup = lastGroup && lastGroup.price === trade.price;
+
+    if (isSamePriceAsLastGroup) {
+      lastGroup.qty += trade.qty;
+    } else {
+      tradesByPrice.push({ price: trade.price, qty: trade.qty });
+    }
+  });
+
+  return tradesByPrice.map((group) => {
+    return `Trade, price: ${formatPrice(group.price)}, qty: ${group.qty}`;
+  });
+};
+
+const formatOrderSummary = (order) => {
+  return `${order.side} ${order.qty} @ ${formatPrice(order.price)} ${order.id}`;
+};
+
+export { formatPrice, formatBook, formatTrades, formatOrderSummary };
