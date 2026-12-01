@@ -1,46 +1,44 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatPrice, formatBook } from '../../src/utils/formatUtils.js';
+import { bid, offer } from '../helpers.js';
 
 const HEADER = 'Ordens de Compra    | Ordens de Venda';
 const SEPARATOR = '--------------------|-----------------';
 
-const order = (side, price, qty) => ({ id: 1, side, price, qty });
-
 describe('formatPrice', () => {
-  test('preço inteiro não mostra casas decimais', () => {
-    assert.equal(formatPrice(1000), '10');
-  });
-
-  test('preço com uma casa decimal não mostra zero à direita', () => {
-    assert.equal(formatPrice(1050), '10.5');
-    assert.equal(formatPrice(1010), '10.1');
-  });
-
-  test('preço com duas casas decimais', () => {
-    assert.equal(formatPrice(999), '9.99');
-  });
-
-  test('preço menor que um real', () => {
-    assert.equal(formatPrice(1), '0.01');
-    assert.equal(formatPrice(50), '0.5');
+  [
+    [1000, '10'],
+    [1050, '10.5'],
+    [1010, '10.1'],
+    [999, '9.99'],
+    [50, '0.5'],
+    [1, '0.01'],
+  ].forEach(([priceInCents, expected]) => {
+    test(`deve formatar ${priceInCents} centavos como ${expected}`, () => {
+      assert.equal(formatPrice(priceInCents), expected);
+    });
   });
 });
 
 describe('formatBook', () => {
-  test('livro vazio mostra só o cabeçalho', () => {
-    const text = formatBook({ bids: [], offers: [] });
+  test('deve mostrar só o cabeçalho quando o livro está vazio', () => {
+    const book = { bids: [], offers: [] };
+
+    const text = formatBook(book);
 
     assert.equal(text, [HEADER, SEPARATOR].join('\n'));
   });
 
-  test('reproduz o livro do exemplo do enunciado', () => {
+  test('deve reproduzir o livro do exemplo do enunciado', () => {
     const book = {
-      bids: [order('buy', 1000, 200), order('buy', 999, 100)],
-      offers: [order('sell', 1050, 100)],
+      bids: [bid(1, 1000, 200), bid(2, 999, 100)],
+      offers: [offer(3, 1050, 100)],
     };
 
-    assert.equal(formatBook(book), [
+    const text = formatBook(book);
+
+    assert.equal(text, [
       HEADER,
       SEPARATOR,
       '200 @ 10            | 100 @ 10.5',
@@ -48,23 +46,20 @@ describe('formatBook', () => {
     ].join('\n'));
   });
 
-  test('só bids: a coluna de venda fica vazia', () => {
-    const book = { bids: [order('buy', 1000, 100)], offers: [] };
+  test('deve deixar a coluna de venda vazia quando só há bids', () => {
+    const book = { bids: [bid(1, 1000, 100)], offers: [] };
 
-    assert.equal(formatBook(book), [
-      HEADER,
-      SEPARATOR,
-      '100 @ 10            |',
-    ].join('\n'));
+    const text = formatBook(book);
+
+    assert.equal(text, [HEADER, SEPARATOR, '100 @ 10            |'].join('\n'));
   });
 
-  test('só offers: a coluna de compra fica em branco', () => {
-    const book = {
-      bids: [],
-      offers: [order('sell', 1050, 100), order('sell', 1100, 300)],
-    };
+  test('deve deixar a coluna de compra em branco quando só há offers', () => {
+    const book = { bids: [], offers: [offer(1, 1050, 100), offer(2, 1100, 300)] };
 
-    assert.equal(formatBook(book), [
+    const text = formatBook(book);
+
+    assert.equal(text, [
       HEADER,
       SEPARATOR,
       '                    | 100 @ 10.5',
@@ -72,13 +67,15 @@ describe('formatBook', () => {
     ].join('\n'));
   });
 
-  test('mantém a ordem do livro em cada coluna', () => {
+  test('deve manter a ordem do livro em cada coluna', () => {
     const book = {
-      bids: [order('buy', 1010, 300), order('buy', 1010, 150), order('buy', 1000, 200)],
-      offers: [order('sell', 1050, 100)],
+      bids: [bid(1, 1010, 300), bid(2, 1010, 150), bid(3, 1000, 200)],
+      offers: [offer(4, 1050, 100)],
     };
 
-    assert.equal(formatBook(book), [
+    const text = formatBook(book);
+
+    assert.equal(text, [
       HEADER,
       SEPARATOR,
       '300 @ 10.1          | 100 @ 10.5',

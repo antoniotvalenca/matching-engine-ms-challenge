@@ -8,7 +8,7 @@ alteração de ordens e visualização do livro, através de uma CLI interativa.
 
 ## Requisitos
 
-- Node.js 20 ou superior
+- Node.js 22 ou superior
 
 ## Como rodar
 
