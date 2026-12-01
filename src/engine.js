@@ -38,6 +38,11 @@ class MatchingEngine {
     validateSide(side);
     validateQty(qty);
 
+    const { trades } = this.matchOrder(side, qty);
+    return { trades };
+  }
+
+  matchOrder(side, qty) {
     const oppositeBook = side === 'buy' ? this.offers : this.bids;
     const trades = [];
     let remainingQty = qty;
@@ -55,7 +60,7 @@ class MatchingEngine {
       }
     }
 
-    return { trades };
+    return { trades, remainingQty };
   }
 
   getBook() {
