@@ -61,6 +61,30 @@ class MatchingEngine {
     return { trades, remainingQty };
   }
 
+  cancelOrder(id) {
+    const order = this.findOrderById(id);
+
+    if (!order) {
+      throw new Error(`Ordem não encontrada: ${id}`);
+    }
+
+    this.removeOrderFromBook(order);
+    return order;
+  }
+
+  findOrderById(id) {
+    const allOrders = [...this.bids, ...this.offers];
+    return allOrders.find((order) => order.id === id);
+  }
+
+  removeOrderFromBook(order) {
+    if (order.side === 'buy') {
+      this.bids = this.bids.filter((bid) => bid.id !== order.id);
+    } else {
+      this.offers = this.offers.filter((offer) => offer.id !== order.id);
+    }
+  }
+
   getBook() {
     return {
       bids: this.bids.map((order) => ({ ...order })),
