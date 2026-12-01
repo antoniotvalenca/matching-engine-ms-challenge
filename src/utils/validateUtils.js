@@ -16,4 +16,13 @@ const validateQty = (qty) => {
   }
 };
 
-export { validateSide, validatePrice, validateQty };
+const validatePegReference = (reference, side) => {
+  const isPegBid = reference === 'bid' && side === 'buy';
+  const isPegOffer = reference === 'offer' && side === 'sell';
+
+  if (!isPegBid && !isPegOffer) {
+    throw new Error(`Peg inválida: ${reference} ${side}`);
+  }
+};
+
+export { validateSide, validatePrice, validateQty, validatePegReference };

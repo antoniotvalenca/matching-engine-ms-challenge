@@ -1,4 +1,9 @@
-import { validateSide, validatePrice, validateQty } from './utils/validateUtils.js';
+import {
+  validateSide,
+  validatePrice,
+  validateQty,
+  validatePegReference,
+} from './utils/validateUtils.js';
 import { isPriceAcceptable } from './utils/matchUtils.js';
 
 class MatchingEngine {
@@ -14,7 +19,26 @@ class MatchingEngine {
     validateQty(qty);
 
     const id = this.nextId++;
-    return this.placeLimitOrder(id, side, price, qty);
+    const result = this.placeLimitOrder(id, side, price, qty);
+
+    this.repricePegOrders();
+    return result;
+  }
+
+  addPegOrder(reference, side, qty) {
+    validatePegReference(reference, side);
+    validateQty(qty);
+
+    const price = this.findPegReferencePrice(side);
+
+    if (price === null) {
+      throw new Error(`Não há referência (${reference}) para a peg seguir`);
+    }
+
+    const id = this.nextId++;
+    this.insertIntoBook({ id, side, price, qty, peg: reference });
+
+    return { id, trades: [] };
   }
 
   updateOrder(id, price, qty) {
@@ -27,8 +51,15 @@ class MatchingEngine {
       throw new Error(`Ordem não encontrada: ${id}`);
     }
 
+    if (order.peg) {
+      throw new Error(`Ordens peg não podem ser alteradas: ${id}`);
+    }
+
     this.removeOrderFromBook(order);
-    return this.placeLimitOrder(id, order.side, price, qty);
+    const result = this.placeLimitOrder(id, order.side, price, qty);
+
+    this.repricePegOrders();
+    return result;
   }
 
   placeLimitOrder(id, side, price, qty) {
@@ -46,6 +77,8 @@ class MatchingEngine {
     validateQty(qty);
 
     const { trades } = this.matchOrder(side, qty, null);
+
+    this.repricePegOrders();
     return { trades };
   }
 
@@ -84,7 +117,36 @@ class MatchingEngine {
     }
 
     this.removeOrderFromBook(order);
+
+    this.repricePegOrders();
     return order;
+  }
+
+  findPegReferencePrice(side) {
+    const book = side === 'buy' ? this.bids : this.offers;
+    const bestLimitOrder = book.find((order) => !order.peg);
+
+    if (!bestLimitOrder) {
+      return null;
+    }
+
+    return bestLimitOrder.price;
+  }
+
+  repricePegOrders() {
+    const allOrders = [...this.bids, ...this.offers];
+    const pegOrders = allOrders.filter((order) => order.peg);
+
+    pegOrders.forEach((pegOrder) => {
+      const referencePrice = this.findPegReferencePrice(pegOrder.side);
+      const hasReference = referencePrice !== null;
+      const priceChanged = referencePrice !== pegOrder.price;
+
+      if (hasReference && priceChanged) {
+        this.removeOrderFromBook(pegOrder);
+        this.insertIntoBook({ ...pegOrder, price: referencePrice });
+      }
+    });
   }
 
   findOrderById(id) {
