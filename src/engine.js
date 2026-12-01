@@ -19,7 +19,7 @@ const validateQty = (qty) => {
 class MatchingEngine {
   constructor() {
     this.bids = [];
-    this.asks = [];
+    this.offers = [];
     this.nextId = 1;
   }
 
@@ -34,15 +34,39 @@ class MatchingEngine {
     return { id: order.id, trades: [] };
   }
 
+  addMarketOrder(side, qty) {
+    validateSide(side);
+    validateQty(qty);
+
+    const oppositeBook = side === 'buy' ? this.offers : this.bids;
+    const trades = [];
+    let remainingQty = qty;
+
+    while (remainingQty > 0 && oppositeBook.length > 0) {
+      const bestOrder = oppositeBook[0];
+      const tradeQty = Math.min(remainingQty, bestOrder.qty);
+
+      trades.push({ price: bestOrder.price, qty: tradeQty, orderId: bestOrder.id });
+      remainingQty -= tradeQty;
+      bestOrder.qty -= tradeQty;
+
+      if (bestOrder.qty === 0) {
+        oppositeBook.shift();
+      }
+    }
+
+    return { trades };
+  }
+
   getBook() {
     return {
       bids: this.bids.map((order) => ({ ...order })),
-      asks: this.asks.map((order) => ({ ...order })),
+      offers: this.offers.map((order) => ({ ...order })),
     };
   }
 
   insertIntoBook(order) {
-    const book = order.side === 'buy' ? this.bids : this.asks;
+    const book = order.side === 'buy' ? this.bids : this.offers;
     const isWorse = order.side === 'buy'
       ? (other) => other.price < order.price
       : (other) => other.price > order.price;

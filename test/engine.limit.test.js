@@ -11,18 +11,18 @@ describe('limit orders entrando no livro', () => {
     assert.deepEqual(result, { id: 1, trades: [] });
     assert.deepEqual(engine.getBook(), {
       bids: [{ id: 1, side: 'buy', price: 1000, qty: 100 }],
-      asks: [],
+      offers: [],
     });
   });
 
-  test('uma limit sell aparece nos asks', () => {
+  test('uma limit sell aparece nos offers', () => {
     const engine = new MatchingEngine();
 
     engine.addLimitOrder('sell', 2000, 50);
 
     assert.deepEqual(engine.getBook(), {
       bids: [],
-      asks: [{ id: 1, side: 'sell', price: 2000, qty: 50 }],
+      offers: [{ id: 1, side: 'sell', price: 2000, qty: 50 }],
     });
   });
 
@@ -37,14 +37,14 @@ describe('limit orders entrando no livro', () => {
     assert.deepEqual(prices, [1010, 1000, 999]);
   });
 
-  test('asks ficam ordenados do menor preço para o maior', () => {
+  test('offers ficam ordenados do menor preço para o maior', () => {
     const engine = new MatchingEngine();
 
     engine.addLimitOrder('sell', 1100, 100);
     engine.addLimitOrder('sell', 1050, 100);
     engine.addLimitOrder('sell', 1200, 100);
 
-    const prices = engine.getBook().asks.map((order) => order.price);
+    const prices = engine.getBook().offers.map((order) => order.price);
     assert.deepEqual(prices, [1050, 1100, 1200]);
   });
 
@@ -55,7 +55,7 @@ describe('limit orders entrando no livro', () => {
     engine.addLimitOrder('sell', 1900, 50);
     engine.addLimitOrder('sell', 2000, 200);
 
-    const ids = engine.getBook().asks.map((order) => order.id);
+    const ids = engine.getBook().offers.map((order) => order.id);
     assert.deepEqual(ids, [2, 1, 3]);
   });
 
