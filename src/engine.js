@@ -13,6 +13,20 @@ class MatchingEngine {
     this.nextId = 1;
   }
 
+  // ===== Market orders =====
+
+  addMarketOrder(side, qty) {
+    validateSide(side);
+    validateQty(qty);
+
+    const { trades } = this.matchOrder(side, qty, null);
+
+    this.repricePegOrders();
+    return { trades };
+  }
+
+  // ===== Limit orders =====
+
   addLimitOrder(side, price, qty) {
     validateSide(side);
     validatePrice(price);
@@ -20,43 +34,6 @@ class MatchingEngine {
 
     const id = this.nextId++;
     const result = this.placeLimitOrder(id, side, price, qty);
-
-    this.repricePegOrders();
-    return result;
-  }
-
-  addPegOrder(reference, side, qty) {
-    validatePegReference(reference, side);
-    validateQty(qty);
-
-    const price = this.findPegReferencePrice(side);
-
-    if (price === null) {
-      throw new Error(`Não há referência (${reference}) para a peg seguir`);
-    }
-
-    const id = this.nextId++;
-    this.insertIntoBook({ id, side, price, qty, peg: reference });
-
-    return { id, trades: [] };
-  }
-
-  updateOrder(id, price, qty) {
-    validatePrice(price);
-    validateQty(qty);
-
-    const order = this.findOrderById(id);
-
-    if (!order) {
-      throw new Error(`Ordem não encontrada: ${id}`);
-    }
-
-    if (order.peg) {
-      throw new Error(`Ordens peg não podem ser alteradas: ${id}`);
-    }
-
-    this.removeOrderFromBook(order);
-    const result = this.placeLimitOrder(id, order.side, price, qty);
 
     this.repricePegOrders();
     return result;
@@ -72,54 +49,22 @@ class MatchingEngine {
     return { id, trades };
   }
 
-  addMarketOrder(side, qty) {
-    validateSide(side);
+  // ===== Peg orders =====
+
+  addPegOrder(reference, side, qty) {
+    validatePegReference(reference, side);
     validateQty(qty);
 
-    const { trades } = this.matchOrder(side, qty, null);
+    const price = this.findPegReferencePrice(side);
 
-    this.repricePegOrders();
-    return { trades };
-  }
-
-  matchOrder(side, qty, limitPrice) {
-    const oppositeBook = side === 'buy' ? this.offers : this.bids;
-    const isMarketOrder = limitPrice === null;
-    const trades = [];
-    let remainingQty = qty;
-
-    while (remainingQty > 0 && oppositeBook.length > 0) {
-      const bestOrder = oppositeBook[0];
-
-      if (!isMarketOrder && !isPriceAcceptable(side, limitPrice, bestOrder.price)) {
-        break;
-      }
-
-      const tradeQty = Math.min(remainingQty, bestOrder.qty);
-
-      trades.push({ price: bestOrder.price, qty: tradeQty, orderId: bestOrder.id });
-      remainingQty -= tradeQty;
-      bestOrder.qty -= tradeQty;
-
-      if (bestOrder.qty === 0) {
-        oppositeBook.shift();
-      }
+    if (price === null) {
+      throw new Error(`Não há referência (${reference}) para a peg seguir`);
     }
 
-    return { trades, remainingQty };
-  }
+    const id = this.nextId++;
+    this.insertIntoBook({ id, side, price, qty, peg: reference });
 
-  cancelOrder(id) {
-    const order = this.findOrderById(id);
-
-    if (!order) {
-      throw new Error(`Ordem não encontrada: ${id}`);
-    }
-
-    this.removeOrderFromBook(order);
-
-    this.repricePegOrders();
-    return order;
+    return { id, trades: [] };
   }
 
   findPegReferencePrice(side) {
@@ -149,24 +94,83 @@ class MatchingEngine {
     });
   }
 
-  findOrderById(id) {
-    const allOrders = [...this.bids, ...this.offers];
-    return allOrders.find((order) => order.id === id);
+  // ===== Alteração e cancelamento =====
+
+  updateOrder(id, price, qty) {
+    validatePrice(price);
+    validateQty(qty);
+
+    const order = this.findOrderById(id);
+
+    if (!order) {
+      throw new Error(`Ordem não encontrada: ${id}`);
+    }
+
+    if (order.peg) {
+      throw new Error(`Ordens peg não podem ser alteradas: ${id}`);
+    }
+
+    this.removeOrderFromBook(order);
+    const result = this.placeLimitOrder(id, order.side, price, qty);
+
+    this.repricePegOrders();
+    return result;
   }
 
-  removeOrderFromBook(order) {
-    if (order.side === 'buy') {
-      this.bids = this.bids.filter((bid) => bid.id !== order.id);
-    } else {
-      this.offers = this.offers.filter((offer) => offer.id !== order.id);
+  cancelOrder(id) {
+    const order = this.findOrderById(id);
+
+    if (!order) {
+      throw new Error(`Ordem não encontrada: ${id}`);
     }
+
+    this.removeOrderFromBook(order);
+
+    this.repricePegOrders();
+    return order;
   }
+
+  // ===== Matching =====
+
+  matchOrder(side, qty, limitPrice) {
+    const oppositeBook = side === 'buy' ? this.offers : this.bids;
+    const isMarketOrder = limitPrice === null;
+    const trades = [];
+    let remainingQty = qty;
+
+    while (remainingQty > 0 && oppositeBook.length > 0) {
+      const bestOrder = oppositeBook[0];
+
+      if (!isMarketOrder && !isPriceAcceptable(side, limitPrice, bestOrder.price)) {
+        break;
+      }
+
+      const tradeQty = Math.min(remainingQty, bestOrder.qty);
+
+      trades.push({ price: bestOrder.price, qty: tradeQty, orderId: bestOrder.id });
+      remainingQty -= tradeQty;
+      bestOrder.qty -= tradeQty;
+
+      if (bestOrder.qty === 0) {
+        oppositeBook.shift();
+      }
+    }
+
+    return { trades, remainingQty };
+  }
+
+  // ===== Livro de ofertas =====
 
   getBook() {
     return {
       bids: this.bids.map((order) => ({ ...order })),
       offers: this.offers.map((order) => ({ ...order })),
     };
+  }
+
+  findOrderById(id) {
+    const allOrders = [...this.bids, ...this.offers];
+    return allOrders.find((order) => order.id === id);
   }
 
   insertIntoBook(order) {
@@ -180,6 +184,14 @@ class MatchingEngine {
       book.push(order);
     } else {
       book.splice(index, 0, order);
+    }
+  }
+
+  removeOrderFromBook(order) {
+    if (order.side === 'buy') {
+      this.bids = this.bids.filter((bid) => bid.id !== order.id);
+    } else {
+      this.offers = this.offers.filter((offer) => offer.id !== order.id);
     }
   }
 }
