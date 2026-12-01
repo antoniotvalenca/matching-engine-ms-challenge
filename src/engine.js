@@ -17,6 +17,24 @@ class MatchingEngine {
     validateQty(qty);
 
     const id = this.nextId++;
+    return this.placeLimitOrder(id, side, price, qty);
+  }
+
+  modifyOrder(id, price, qty) {
+    validatePrice(price);
+    validateQty(qty);
+
+    const order = this.findOrderById(id);
+
+    if (!order) {
+      throw new Error(`Ordem não encontrada: ${id}`);
+    }
+
+    this.removeOrderFromBook(order);
+    return this.placeLimitOrder(id, order.side, price, qty);
+  }
+
+  placeLimitOrder(id, side, price, qty) {
     const { trades, remainingQty } = this.matchOrder(side, qty, price);
 
     if (remainingQty > 0) {
